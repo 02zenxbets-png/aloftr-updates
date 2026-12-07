@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "maintenance": {
+    "enabled": false,
+    "title": "Scheduled Maintenance",
+    "message": "We are upgrading our streaming servers. Please check back shortly.",
+    "eta": ""
+  },
+  "forceUpdate": {
+    "enabled": false,
+    "minVersionCode": 1,
+    "apkUrl": "https://github.com/02zenxbets-png/aloftr-updates/releases/latest"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "Welcome to Aloftr+! Fast multi-server HD streaming."
+  },
+  "ads": {
+    "enabled": false,
+    "bannerText": "Support Aloftr+ or upgrade to Ad-Free Premium!",
+    "bannerCta": "Go Ad-Free",
+    "bannerUrl": "",
+    "prePlayCountdownSeconds": 5,
+    "premiumContactUrl": "https://t.me/hezwa?text=Hi%20I%20want%20Ad-Free%20Premium%20on%20Aloftr%2B.%20My%20User%20ID%20is%20{userId}"
+  },
+  "premiumUsers": [
+    {
+      "userId": "LS-DEMO-0001",
+      "expiresAt": "2027-12-31",
+      "note": "Example Ad-Free Premium User"
+    }
+  ],
+  "vipCodes": [],
+  "bannedUserIds": [],
+  "providers": []
+}
