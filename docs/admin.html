@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aloftr+ — GitHub Pages Admin Panel</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141824;
+      --card2: #1c2233;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #4f8cff;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --border: #283146;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #dbeafe; }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0f131d; color: var(--text);
+      font-size: 13px;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    .check input { width: 18px; height: 18px; }
+    button {
+      border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 600;
+      cursor: pointer; font-size: 13px; background: var(--accent); color: #051126;
+    }
+    button.sec { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: rgba(239,68,68,.18); color: #fca5a5; }
+    button.green { background: var(--green); color: #042419; }
+    .item {
+      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      background: rgba(79,140,255,.18); color: #93c5fd;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
+      border: 1px solid var(--accent); padding: 12px 16px; border-radius: 10px;
+      font-size: 13px; display: none; max-width: 360px; z-index: 50;
+    }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <h1>Aloftr+ Admin Panel</h1>
+        <div class="sub">100% Free GitHub Pages Controller — Changes push straight to <code>docs/config.json</code> and update every user's APK.</div>
+      </div>
+      <div class="row">
+        <button class="sec" onclick="loadFromGitHub()">Reload Config</button>
+        <button class="green" onclick="saveToGitHub()">Publish to GitHub</button>
+      </div>
+    </div>
+
+    <!-- GitHub Connection -->
+    <div class="card">
+      <h2>1. GitHub Repository Connection (Saved only in your browser)</h2>
+      <div class="grid">
+        <div>
+          <label>GitHub Owner / Username</label>
+          <input id="ghOwner" placeholder="e.g. gautamroy" />
+        </div>
+        <div>
+          <label>Repository Name</label>
+          <input id="ghRepo" placeholder="e.g. aloftr-updates" />
+        </div>
+        <div>
+          <label>Branch</label>
+          <input id="ghBranch" value="main" />
+        </div>
+        <div>
+          <label>GitHub Personal Access Token (Contents: Read & Write)</label>
+          <input id="ghToken" type="password" placeholder="github_pat_..." />
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px;">
+        <button class="sec" onclick="saveCreds()">Save Browser Credentials & Load</button>
+        <span class="sub" id="rawUrlPreview" style="margin:0;"></span>
+      </div>
+    </div>
+
+    <!-- Maintenance & Announcement -->
+    <div class="card">
+      <h2>2. Maintenance Mode, Force Update & Announcement</h2>
+      <div class="grid">
+        <div>
+          <label class="check"><input type="checkbox" id="maintEnabled" /> Maintenance Mode ON</label>
+          <label style="margin-top:8px;">Maintenance Title</label>
+          <input id="maintTitle" />
+          <label style="margin-top:8px;">Maintenance Message</label>
+          <textarea id="maintMsg" rows="2"></textarea>
+          <label style="margin-top:8px;">ETA (Optional text e.g. 30 mins)</label>
+          <input id="maintEta" />
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" id="annEnabled" /> Global Announcement Banner ON</label>
+          <label style="margin-top:8px;">Banner Text</label>
+          <textarea id="annText" rows="2"></textarea>
+          <label class="check" style="margin-top:12px;"><input type="checkbox" id="fuEnabled" /> Force Update ON</label>
+          <label style="margin-top:8px;">Minimum Version Code</label>
+          <input id="fuMinCode" type="number" min="1" value="1" />
+          <label style="margin-top:8px;">APK Download URL (GitHub Releases)</label>
+          <input id="fuApkUrl" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Ads & Ad-Free Premium -->
+    <div class="card">
+      <h2>3. Ads & Ad-Free Premium Users</h2>
+      <div class="grid">
+        <div>
+          <label class="check"><input type="checkbox" id="adsEnabled" /> Show Ads to Free Users</label>
+          <label style="margin-top:8px;">Banner Ad Text</label>
+          <input id="adsBannerText" />
+          <label style="margin-top:8px;">Banner Button Label</label>
+          <input id="adsBannerCta" />
+          <label style="margin-top:8px;">Banner Click URL (optional)</label>
+          <input id="adsBannerUrl" />
+        </div>
+        <div>
+          <label>Pre-Play Ad Countdown (seconds, 0 = off)</label>
+          <input id="adsCountdown" type="number" min="0" max="30" value="5" />
+          <label style="margin-top:8px;">Premium Contact / Payment Link (<code>{userId}</code> auto-fills)</label>
+          <input id="adsPremiumUrl" />
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+
+      <h2>Grant Ad-Free Premium by User ID</h2>
+      <div class="row">
+        <input id="newPremId" placeholder="User ID e.g. LS-48K9-21M7" style="flex:1;min-width:180px;" />
+        <input id="newPremExp" type="date" style="width:165px;" />
+        <input id="newPremNote" placeholder="Note (e.g. UPI paid)" style="flex:1;min-width:150px;" />
+        <button onclick="addPremiumUser()">Add Premium User</button>
+      </div>
+      <div id="premiumUsersList"></div>
+
+      <h2 style="margin-top:18px;">VIP Redeem Codes (Optional)</h2>
+      <div class="row">
+        <input id="newCode" placeholder="Code e.g. VIP2026" style="flex:1;" />
+        <input id="newCodeExp" type="date" style="width:165px;" />
+        <button onclick="addVipCode()">Add VIP Code</button>
+      </div>
+      <div id="vipCodesList"></div>
+    </div>
+
+    <!-- Providers -->
+    <div class="card">
+      <h2>4. Stream Providers (Remote Update Without Rebuilding APK)</h2>
+      <div class="grid">
+        <div><label>Name</label><input id="provName" placeholder="peachify.net" /></div>
+        <div><label>Quality</label><input id="provQuality" placeholder="1080p" /></div>
+        <div><label>Movie URL</label><input id="provMovie" placeholder="https://peachify.net/movie/{tmdb}" /></div>
+        <div><label>TV URL</label><input id="provTv" placeholder="https://peachify.net/tv/{tmdb}/{season}/{episode}" /></div>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <button onclick="addProvider()">Add Provider</button>
+      </div>
+      <div id="providersList"></div>
+    </div>
+
+    <!-- Ban User IDs -->
+    <div class="card">
+      <h2>5. Blocked / Banned User IDs</h2>
+      <div class="row">
+        <input id="newBanId" placeholder="User ID to block e.g. LS-XXXX-XXXX" style="flex:1;" />
+        <button class="danger" onclick="addBannedUser()">Block User ID</button>
+      </div>
+      <div id="bannedList"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    let cfg = null;
+    let fileSha = null;
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 3500);
+    }
+
+    function getCreds() {
+      return {
+        owner: document.getElementById('ghOwner').value.trim(),
+        repo: document.getElementById('ghRepo').value.trim(),
+        branch: document.getElementById('ghBranch').value.trim() || 'main',
+        token: document.getElementById('ghToken').value.trim()
+      };
+    }
+
+    function saveCreds() {
+      const c = getCreds();
+      localStorage.setItem('ls_admin_creds', JSON.stringify(c));
+      updateRawPreview();
+      loadFromGitHub();
+    }
+
+    function updateRawPreview() {
+      const c = getCreds();
+      if (c.owner && c.repo) {
+        document.getElementById('rawUrlPreview').textContent =
+          `App URL: https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/docs/config.json`;
+      }
+    }
+
+    async function loadFromGitHub() {
+      const c = getCreds();
+      if (c.owner && c.repo) {
+        try {
+          const headers = c.token ? { Authorization: `Bearer ${c.token}` } : {};
+          const res = await fetch(
+            `https://api.github.com/repos/${c.owner}/${c.repo}/contents/docs/config.json?ref=${c.branch}`,
+            { headers }
+          );
+          if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+          const data = await res.json();
+          fileSha = data.sha;
+          cfg = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
+          renderAll();
+          toast('Loaded config.json from GitHub');
+          return;
+        } catch (err) {
+          toast('GitHub API failed, loading local config.json: ' + err.message);
+        }
+      }
+      const localRes = await fetch('./config.json');
+      cfg = await localRes.json();
+      renderAll();
+    }
+
+    function collectFormIntoConfig() {
+      cfg.maintenance = {
+        enabled: document.getElementById('maintEnabled').checked,
+        title: document.getElementById('maintTitle').value,
+        message: document.getElementById('maintMsg').value,
+        eta: document.getElementById('maintEta').value
+      };
+      cfg.announcement = {
+        enabled: document.getElementById('annEnabled').checked,
+        text: document.getElementById('annText').value
+      };
+      cfg.forceUpdate = {
+        enabled: document.getElementById('fuEnabled').checked,
+        minVersionCode: Number(document.getElementById('fuMinCode').value) || 1,
+        apkUrl: document.getElementById('fuApkUrl').value
+      };
+      cfg.ads = {
+        enabled: document.getElementById('adsEnabled').checked,
+        bannerText: document.getElementById('adsBannerText').value,
+        bannerCta: document.getElementById('adsBannerCta').value,
+        bannerUrl: document.getElementById('adsBannerUrl').value,
+        prePlayCountdownSeconds: Number(document.getElementById('adsCountdown').value) || 0,
+        premiumContactUrl: document.getElementById('adsPremiumUrl').value
+      };
+    }
+
+    async function saveToGitHub() {
+      const c = getCreds();
+      if (!c.owner || !c.repo || !c.token) {
+        toast('Enter GitHub Owner, Repo, and Token first.');
+        return;
+      }
+      collectFormIntoConfig();
+      const jsonStr = JSON.stringify(cfg, null, 2);
+      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+      const res = await fetch(
+        `https://api.github.com/repos/${c.owner}/${c.repo}/contents/docs/config.json`,
+        {
+          method: 'PUT',
+          headers: {
+            Authorization: `Bearer ${c.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: 'Update LibreStream config via Admin Panel',
+            content: encoded,
+            branch: c.branch,
+            ...(fileSha ? { sha: fileSha } : {})
+          })
+        }
+      );
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast('Publish failed: ' + (err.message || res.status));
+        return;
+      }
+      const out = await res.json();
+      fileSha = out.content.sha;
+      toast('Published to GitHub! All user apps will reflect this update.');
+    }
+
+    function renderAll() {
+      document.getElementById('maintEnabled').checked = !!cfg.maintenance?.enabled;
+      document.getElementById('maintTitle').value = cfg.maintenance?.title || '';
+      document.getElementById('maintMsg').value = cfg.maintenance?.message || '';
+      document.getElementById('maintEta').value = cfg.maintenance?.eta || '';
+
+      document.getElementById('annEnabled').checked = !!cfg.announcement?.enabled;
+      document.getElementById('annText').value = cfg.announcement?.text || '';
+
+      document.getElementById('fuEnabled').checked = !!cfg.forceUpdate?.enabled;
+      document.getElementById('fuMinCode').value = cfg.forceUpdate?.minVersionCode || 1;
+      document.getElementById('fuApkUrl').value = cfg.forceUpdate?.apkUrl || '';
+
+      document.getElementById('adsEnabled').checked = !!cfg.ads?.enabled;
+      document.getElementById('adsBannerText').value = cfg.ads?.bannerText || '';
+      document.getElementById('adsBannerCta').value = cfg.ads?.bannerCta || '';
+      document.getElementById('adsBannerUrl').value = cfg.ads?.bannerUrl || '';
+      document.getElementById('adsCountdown').value = cfg.ads?.prePlayCountdownSeconds ?? 5;
+      document.getElementById('adsPremiumUrl').value = cfg.ads?.premiumContactUrl || '';
+
+      const pList = document.getElementById('premiumUsersList');
+      pList.innerHTML = (cfg.premiumUsers || []).map((u, idx) => `
+        <div class="item">
+          <div>
+            <strong>${u.userId}</strong>
+            <span class="pill">Expires: ${u.expiresAt || 'Lifetime'}</span>
+            <span class="sub">${u.note || ''}</span>
+          </div>
+          <button class="danger" onclick="removePremium(${idx})">Remove</button>
+        </div>
+      `).join('');
+
+      const cList = document.getElementById('vipCodesList');
+      cList.innerHTML = (cfg.vipCodes || []).map((c, idx) => `
+        <div class="item">
+          <div>
+            <strong>${c.code}</strong>
+            <span class="pill">Expires: ${c.expiresAt || 'Never'}</span>
+          </div>
+          <button class="danger" onclick="removeCode(${idx})">Remove</button>
+        </div>
+      `).join('');
+
+      const provList = document.getElementById('providersList');
+      provList.innerHTML = (cfg.providers || []).map((p, idx) => `
+        <div class="item">
+          <div>
+            <strong>${idx + 1}. ${p.name}</strong> <span class="pill">${p.quality}</span>
+            <div class="sub" style="margin:0;">Movie: ${p.movieUrl} | TV: ${p.tvUrl}</div>
+          </div>
+          <div class="row">
+            <button class="sec" onclick="moveProv(${idx}, -1)">↑</button>
+            <button class="sec" onclick="moveProv(${idx}, 1)">↓</button>
+            <button class="danger" onclick="removeProv(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+
+      const bList = document.getElementById('bannedList');
+      bList.innerHTML = (cfg.bannedUserIds || []).map((id, idx) => `
+        <div class="item">
+          <strong>${id}</strong>
+          <button class="sec" onclick="unbanUser(${idx})">Unblock</button>
+        </div>
+      `).join('');
+    }
+
+    function addPremiumUser() {
+      const userId = document.getElementById('newPremId').value.trim().toUpperCase();
+      if (!userId) return;
+      cfg.premiumUsers = cfg.premiumUsers || [];
+      cfg.premiumUsers.push({
+        userId,
+        expiresAt: document.getElementById('newPremExp').value || '2099-12-31',
+        note: document.getElementById('newPremNote').value.trim()
+      });
+      document.getElementById('newPremId').value = '';
+      renderAll();
+    }
+    function removePremium(i) { cfg.premiumUsers.splice(i, 1); renderAll(); }
+
+    function addVipCode() {
+      const code = document.getElementById('newCode').value.trim().toUpperCase();
+      if (!code) return;
+      cfg.vipCodes = cfg.vipCodes || [];
+      cfg.vipCodes.push({
+        code,
+        expiresAt: document.getElementById('newCodeExp').value || '2099-12-31',
+        active: true
+      });
+      document.getElementById('newCode').value = '';
+      renderAll();
+    }
+    function removeCode(i) { cfg.vipCodes.splice(i, 1); renderAll(); }
+
+    function addProvider() {
+      const name = document.getElementById('provName').value.trim();
+      const movieUrl = document.getElementById('provMovie').value.trim();
+      const tvUrl = document.getElementById('provTv').value.trim();
+      const quality = document.getElementById('provQuality').value.trim() || '1080p';
+      if (!name || !movieUrl || !tvUrl) return;
+      cfg.providers = cfg.providers || [];
+      cfg.providers.push({ name, movieUrl, tvUrl, quality });
+      renderAll();
+    }
+    function moveProv(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= cfg.providers.length) return;
+      [cfg.providers[idx], cfg.providers[t]] = [cfg.providers[t], cfg.providers[idx]];
+      renderAll();
+    }
+    function removeProv(i) { cfg.providers.splice(i, 1); renderAll(); }
+
+    function addBannedUser() {
+      const id = document.getElementById('newBanId').value.trim().toUpperCase();
+      if (!id) return;
+      cfg.bannedUserIds = cfg.bannedUserIds || [];
+      if (!cfg.bannedUserIds.includes(id)) cfg.bannedUserIds.push(id);
+      document.getElementById('newBanId').value = '';
+      renderAll();
+    }
+    function unbanUser(i) { cfg.bannedUserIds.splice(i, 1); renderAll(); }
+
+    (function init() {
+      const saved = localStorage.getItem('ls_admin_creds');
+      if (saved) {
+        const c = JSON.parse(saved);
+        document.getElementById('ghOwner').value = c.owner || '02zenxbets-png';
+        document.getElementById('ghRepo').value = c.repo || 'librestream';
+        document.getElementById('ghBranch').value = c.branch || 'main';
+        document.getElementById('ghToken').value = c.token || '';
+      } else {
+        document.getElementById('ghOwner').value = '02zenxbets-png';
+        document.getElementById('ghRepo').value = 'librestream';
+        document.getElementById('ghBranch').value = 'main';
+      }
+      updateRawPreview();
+      loadFromGitHub();
+    })();
+  </script>
+</body>
+</html>

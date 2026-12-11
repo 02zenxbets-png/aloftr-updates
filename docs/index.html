@@ -3,465 +3,793 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aloftr+ — GitHub Pages Admin Panel</title>
+  <title>aloftr+ — Stream & Download Movies Offline on Android</title>
+  <meta name="description" content="Download the official aloftr+ Android app to stream trending movies & series, download episodes offline, and browse seamlessly on any network." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #141824;
-      --card2: #1c2233;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #4f8cff;
-      --green: #10b981;
-      --red: #ef4444;
-      --amber: #f59e0b;
-      --border: #283146;
+      --bg: #0B0F22;
+      --surface: #11162F;
+      --card: rgba(255, 255, 255, 0.045);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --pink: #F472B6;
+      --lavender: #C084FC;
+      --sky: #7DD3FC;
+      --gold: #FBBF24;
     }
-    * { box-sizing: border-box; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); line-height: 1.5;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 980px; margin: 0 auto; padding: 20px 16px 64px; }
-    h1 { margin: 0 0 4px; font-size: 24px; }
-    h2 { margin: 0 0 12px; font-size: 16px; color: #dbeafe; }
-    .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; margin-bottom: 16px;
+
+    /* Ambient Pastel Midnight Backdrops */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.24;
     }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, textarea, select {
-      width: 100%; padding: 9px 11px; border-radius: 8px;
-      border: 1px solid var(--border); background: #0f131d; color: var(--text);
+    .orb-1 { width: 420px; height: 420px; background: var(--pink); top: -120px; left: -110px; }
+    .orb-2 { width: 460px; height: 460px; background: var(--sky); bottom: -140px; right: -120px; opacity: 0.18; }
+    .orb-3 { width: 320px; height: 320px; background: var(--lavender); top: 42%; left: 55%; opacity: 0.12; }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 12px;
+      z-index: 40;
+      margin-top: 14px;
+    }
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 18px;
+      border-radius: 22px;
+      background: rgba(14, 19, 43, 0.72);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pink), var(--lavender), var(--sky));
+      display: grid;
+      place-items: center;
+      color: #0B0F22;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 6px 18px rgba(244, 114, 182, 0.35);
+    }
+    .brand-name {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .brand-name span {
+      background: linear-gradient(90deg, var(--pink), var(--sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
       font-size: 13px;
+      font-weight: 600;
+      transition: color .2s;
     }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
-    .check input { width: 18px; height: 18px; }
-    button {
-      border: 0; border-radius: 9px; padding: 10px 16px; font-weight: 600;
-      cursor: pointer; font-size: 13px; background: var(--accent); color: #051126;
+    .nav-links a:hover { color: var(--text); }
+    .btn-gradient {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--pink), var(--lavender), var(--sky));
+      color: #0B0F22;
+      font-weight: 800;
+      font-size: 14px;
+      text-decoration: none;
+      border: 0;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(244, 114, 182, 0.3);
+      transition: transform .16s ease, box-shadow .16s ease;
     }
-    button.sec { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
-    button.danger { background: rgba(239,68,68,.18); color: #fca5a5; }
-    button.green { background: var(--green); color: #042419; }
-    .item {
-      background: var(--card2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
+    .btn-gradient:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(244, 114, 182, 0.42);
     }
-    .pill {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
-      background: rgba(79,140,255,.18); color: #93c5fd;
+    .btn-glass {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: background .2s;
     }
-    .toast {
-      position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
-      border: 1px solid var(--accent); padding: 12px 16px; border-radius: 10px;
-      font-size: 13px; display: none; max-width: 360px; z-index: 50;
+    .btn-glass:hover { background: rgba(255, 255, 255, 0.11); }
+
+    /* Hero Section */
+    .hero {
+      padding: 46px 0 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
     }
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 16px;
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.14);
+      border: 1px solid rgba(244, 114, 182, 0.38);
+      color: var(--pink);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 4.8vw, 52px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 14px;
+    }
+    .hero h1 span {
+      background: linear-gradient(90deg, var(--pink), var(--lavender), var(--sky));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .apk-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .apk-meta span strong { color: var(--text); }
+
+    /* Hero App Preview Card */
+    .app-card {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      padding: 22px;
+      backdrop-filter: blur(18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .app-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #34D399;
+    }
+    .status-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34D399;
+      box-shadow: 0 0 10px #34D399;
+    }
+    .release-notes-box {
+      background: rgba(11, 15, 34, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 13px;
+      color: #CBD5E1;
+      margin-bottom: 14px;
+    }
+    .release-notes-box h4 {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sky);
+      margin-bottom: 8px;
+    }
+    .release-notes-box ul {
+      padding-left: 18px;
+      display: grid;
+      gap: 5px;
+    }
+
+    /* Movies Section */
+    .section { padding: 34px 0; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      width: min(380px, 100%);
+    }
+    .search-bar input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .search-bar input::placeholder { color: var(--muted); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+    .tab-pill.active {
+      color: var(--pink);
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+      gap: 16px;
+    }
+    .movie-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .18s ease, border-color .18s ease;
+    }
+    .movie-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(244, 114, 182, 0.55);
+    }
+    .poster-wrap {
+      position: relative;
+      aspect-ratio: 2/3;
+      background: linear-gradient(145deg, #1A2246, #0E132B);
+      overflow: hidden;
+    }
+    .poster-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .badge-type {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(11, 15, 34, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge-rating {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.78);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .movie-info { padding: 10px 12px 12px; }
+    .movie-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+    .movie-year { font-size: 12px; color: var(--muted); }
+
+    /* Features Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .feature-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+    .feature-card p { font-size: 13px; color: var(--muted); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      place-items: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      width: min(560px, 100%);
+      background: #121733;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+    }
+    .modal-hero {
+      position: relative;
+      height: 220px;
+      background: linear-gradient(135deg, #1E1B4B, #0B0F22);
+    }
+    .modal-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(11,15,34,0.75);
+      color: #fff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .modal-body { padding: 20px; }
+    .modal-body h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .modal-meta { font-size: 13px; color: var(--pink); font-weight: 600; margin-bottom: 10px; }
+    .modal-overview { font-size: 14px; color: #CBD5E1; margin-bottom: 18px; }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 26px 0 42px;
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--sky); text-decoration: none; }
+
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding-top: 28px; }
+      .nav-links { display: none; }
     }
   </style>
 </head>
 <body>
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+
   <div class="container">
-    <div class="topbar">
+    <header>
+      <div class="nav-bar">
+        <a class="brand" href="#">
+          <div class="brand-mark">A</div>
+          <div class="brand-name">aloftr<span>+</span></div>
+        </a>
+        <div class="nav-links">
+          <a href="#movies">Movies &amp; Series</a>
+          <a href="#features">Features</a>
+          <a href="#install">How to Install</a>
+          <a href="mailto:raushan7m@gmail.com">Support</a>
+        </div>
+        <a id="navDownloadBtn" class="btn-gradient" href="https://github.com/02zenxbets-png/aloftr-updates/releases/latest">
+          Download APK
+        </a>
+      </div>
+    </header>
+
+    <section class="hero">
       <div>
-        <h1>Aloftr+ Admin Panel</h1>
-        <div class="sub">100% Free GitHub Pages Controller — Changes push straight to <code>docs/config.json</code> and update every user's APK.</div>
-      </div>
-      <div class="row">
-        <button class="sec" onclick="loadFromGitHub()">Reload Config</button>
-        <button class="green" onclick="saveToGitHub()">Publish to GitHub</button>
-      </div>
-    </div>
-
-    <!-- GitHub Connection -->
-    <div class="card">
-      <h2>1. GitHub Repository Connection (Saved only in your browser)</h2>
-      <div class="grid">
-        <div>
-          <label>GitHub Owner / Username</label>
-          <input id="ghOwner" placeholder="e.g. gautamroy" />
+        <div class="pill-tag">Official Android Release · Fast Cache &amp; Offline Downloads</div>
+        <h1>Stream &amp; Download Any Movie in <span>aloftr+</span></h1>
+        <p>
+          Explore trending movies and series, switch episodes right in portrait mode, download videos straight to your phone for offline viewing, and enjoy instant cache-first loading on every network.
+        </p>
+        <div class="hero-actions">
+          <a id="heroDownloadBtn" class="btn-gradient" href="https://github.com/02zenxbets-png/aloftr-updates/releases/latest">
+            ⬇ Download Aloftr+ APK (<span id="versionLabel">v1.1.0</span>)
+          </a>
+          <a class="btn-glass" href="#movies">Browse Movies</a>
         </div>
-        <div>
-          <label>Repository Name</label>
-          <input id="ghRepo" placeholder="e.g. aloftr-updates" />
-        </div>
-        <div>
-          <label>Branch</label>
-          <input id="ghBranch" value="main" />
-        </div>
-        <div>
-          <label>GitHub Personal Access Token (Contents: Read & Write)</label>
-          <input id="ghToken" type="password" placeholder="github_pat_..." />
-        </div>
-      </div>
-      <div class="row" style="margin-top:12px;">
-        <button class="sec" onclick="saveCreds()">Save Browser Credentials & Load</button>
-        <span class="sub" id="rawUrlPreview" style="margin:0;"></span>
-      </div>
-    </div>
-
-    <!-- Maintenance & Announcement -->
-    <div class="card">
-      <h2>2. Maintenance Mode, Force Update & Announcement</h2>
-      <div class="grid">
-        <div>
-          <label class="check"><input type="checkbox" id="maintEnabled" /> Maintenance Mode ON</label>
-          <label style="margin-top:8px;">Maintenance Title</label>
-          <input id="maintTitle" />
-          <label style="margin-top:8px;">Maintenance Message</label>
-          <textarea id="maintMsg" rows="2"></textarea>
-          <label style="margin-top:8px;">ETA (Optional text e.g. 30 mins)</label>
-          <input id="maintEta" />
-        </div>
-        <div>
-          <label class="check"><input type="checkbox" id="annEnabled" /> Global Announcement Banner ON</label>
-          <label style="margin-top:8px;">Banner Text</label>
-          <textarea id="annText" rows="2"></textarea>
-          <label class="check" style="margin-top:12px;"><input type="checkbox" id="fuEnabled" /> Force Update ON</label>
-          <label style="margin-top:8px;">Minimum Version Code</label>
-          <input id="fuMinCode" type="number" min="1" value="1" />
-          <label style="margin-top:8px;">APK Download URL (GitHub Releases)</label>
-          <input id="fuApkUrl" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Ads & Ad-Free Premium -->
-    <div class="card">
-      <h2>3. Ads & Ad-Free Premium Users</h2>
-      <div class="grid">
-        <div>
-          <label class="check"><input type="checkbox" id="adsEnabled" /> Show Ads to Free Users</label>
-          <label style="margin-top:8px;">Banner Ad Text</label>
-          <input id="adsBannerText" />
-          <label style="margin-top:8px;">Banner Button Label</label>
-          <input id="adsBannerCta" />
-          <label style="margin-top:8px;">Banner Click URL (optional)</label>
-          <input id="adsBannerUrl" />
-        </div>
-        <div>
-          <label>Pre-Play Ad Countdown (seconds, 0 = off)</label>
-          <input id="adsCountdown" type="number" min="0" max="30" value="5" />
-          <label style="margin-top:8px;">Premium Contact / Payment Link (<code>{userId}</code> auto-fills)</label>
-          <input id="adsPremiumUrl" />
+        <div class="apk-meta">
+          <span>Version: <strong id="metaVersion">v1.1.0</strong></span>
+          <span>Size: <strong id="metaSize">~3.6 MB</strong></span>
+          <span>Downloads: <strong id="metaDownloads">Live</strong></span>
+          <span>Android: <strong>8.0+</strong></span>
         </div>
       </div>
 
-      <hr style="border:0;border-top:1px solid var(--border);margin:16px 0;" />
+      <div class="app-card">
+        <div class="app-card-head">
+          <strong style="font-size: 16px;">Latest Release Connected</strong>
+          <span class="status-dot">Online &amp; Verified</span>
+        </div>
+        <div class="release-notes-box">
+          <h4>What's New in <span id="notesVersion">v1.1.0</span></h4>
+          <ul id="releaseNotesList">
+            <li>Server stream extractor &amp; offline movie/episode downloads (MP4 + HLS)</li>
+            <li>Built-in DNS-over-HTTPS bypass for Jio/Airtel networks (no VPN needed)</li>
+            <li>Portrait mode Next Episode switcher + Rotate button</li>
+            <li>Floating frosted bottom bar &amp; Watch History</li>
+            <li>Cache-first instant catalog &amp; unified Movie + Series search</li>
+          </ul>
+        </div>
+        <a id="cardDownloadBtn" class="btn-gradient" style="width: 100%;" href="https://github.com/02zenxbets-png/aloftr-updates/releases/latest">
+          Get Direct APK Download
+        </a>
+      </div>
+    </section>
 
-      <h2>Grant Ad-Free Premium by User ID</h2>
-      <div class="row">
-        <input id="newPremId" placeholder="User ID e.g. LS-48K9-21M7" style="flex:1;min-width:180px;" />
-        <input id="newPremExp" type="date" style="width:165px;" />
-        <input id="newPremNote" placeholder="Note (e.g. UPI paid)" style="flex:1;min-width:150px;" />
-        <button onclick="addPremiumUser()">Add Premium User</button>
+    <section class="section" id="movies">
+      <div class="section-head">
+        <h2>Aloftr+ Catalog Preview</h2>
+        <div class="search-bar">
+          <span>🔍</span>
+          <input id="searchInput" type="search" placeholder="Search movies &amp; series..." />
+        </div>
       </div>
-      <div id="premiumUsersList"></div>
 
-      <h2 style="margin-top:18px;">VIP Redeem Codes (Optional)</h2>
-      <div class="row">
-        <input id="newCode" placeholder="Code e.g. VIP2026" style="flex:1;" />
-        <input id="newCodeExp" type="date" style="width:165px;" />
-        <button onclick="addVipCode()">Add VIP Code</button>
+      <div class="tabs">
+        <button class="tab-pill active" data-tab="trending">Trending</button>
+        <button class="tab-pill" data-tab="movies">Movies</button>
+        <button class="tab-pill" data-tab="tv">TV Series</button>
+        <button class="tab-pill" data-tab="upcoming">Upcoming</button>
       </div>
-      <div id="vipCodesList"></div>
-    </div>
 
-    <!-- Providers -->
-    <div class="card">
-      <h2>4. Stream Providers (Remote Update Without Rebuilding APK)</h2>
-      <div class="grid">
-        <div><label>Name</label><input id="provName" placeholder="peachify.net" /></div>
-        <div><label>Quality</label><input id="provQuality" placeholder="1080p" /></div>
-        <div><label>Movie URL</label><input id="provMovie" placeholder="https://peachify.net/movie/{tmdb}" /></div>
-        <div><label>TV URL</label><input id="provTv" placeholder="https://peachify.net/tv/{tmdb}/{season}/{episode}" /></div>
-      </div>
-      <div class="row" style="margin-top:10px;">
-        <button onclick="addProvider()">Add Provider</button>
-      </div>
-      <div id="providersList"></div>
-    </div>
+      <div id="movieGrid" class="movie-grid"></div>
+    </section>
 
-    <!-- Ban User IDs -->
-    <div class="card">
-      <h2>5. Blocked / Banned User IDs</h2>
-      <div class="row">
-        <input id="newBanId" placeholder="User ID to block e.g. LS-XXXX-XXXX" style="flex:1;" />
-        <button class="danger" onclick="addBannedUser()">Block User ID</button>
+    <section class="section" id="features">
+      <div class="section-head">
+        <h2>Built for Real Mobile Streaming</h2>
       </div>
-      <div id="bannedList"></div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>Offline Phone Downloads</h3>
+          <p>Extract streams directly from playback servers, pick quality, pause/resume anytime, and watch offline via Media3 ExoPlayer.</p>
+        </div>
+        <div class="feature-card">
+          <h3>No "No Internet" Blocks</h3>
+          <p>Built-in DoH resolver routes around Indian ISP DNS blocks so catalogs and posters load smoothly without VPNs.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Portrait + Landscape Player</h3>
+          <p>Switch episodes inside Portrait mode, rotate cleanly with one tap, and auto-switch backup servers if any link slows down.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Instant Cache-First Speed</h3>
+          <p>Revisit Home, Detail pages, and Episode lists instantly from hot memory and disk caches with minimal mobile data usage.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="app-card">
+        <h2 style="font-size: 18px; margin-bottom: 10px;">How to Install Aloftr+ APK on Android</h2>
+        <p style="font-size: 14px; color: var(--muted);">
+          1. Tap <strong>Download Aloftr+ APK</strong> above to save the signed release file.<br/>
+          2. Open the downloaded <code>.apk</code> file from your browser or Downloads app.<br/>
+          3. Allow <strong>Install unknown apps</strong> once if prompted, tap <strong>Install</strong>, and start streaming or saving movies offline!
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <div>© 2026 aloftr+ · Official Release Hub</div>
+      <div>Need help? Email <a href="mailto:raushan7m@gmail.com">raushan7m@gmail.com</a></div>
+    </footer>
+  </div>
+
+  <!-- Movie Detail & APK Download Modal -->
+  <div id="movieModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-hero">
+        <img id="modalImg" src="" alt="" />
+        <button id="modalClose" class="modal-close" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <h3 id="modalTitle"></h3>
+        <div id="modalMeta" class="modal-meta"></div>
+        <p id="modalOverview" class="modal-overview"></p>
+        <div class="hero-actions" style="margin-bottom: 0;">
+          <a id="modalDownloadBtn" class="btn-gradient" href="https://github.com/02zenxbets-png/aloftr-updates/releases/latest">
+            ⬇ Download APK to Watch &amp; Save Offline
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
-
   <script>
-    let cfg = null;
-    let fileSha = null;
+    const REPO = '02zenxbets-png/aloftr-updates';
+    const TMDB_KEY = 'e608194ec266a80b9cf105aadfb89b1e';
+    const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
+    const BACKDROP_BASE = 'https://image.tmdb.org/t/p/w780';
 
-    function toast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 3500);
-    }
+    const FALLBACK_CATALOG = [
+      { id: 550, media_type: 'movie', title: 'Fight Club', release_date: '1999-10-15', vote_average: 8.4, poster_path: '/pB8BM7pdSp6B6Ih7QZ4DrQ3PmJK.jpg', backdrop_path: '/hZkgoQYus5vegHoetLkCJzb17zJ.jpg', overview: 'An insomniac office worker and a devil-may-care soap maker form an underground fight club that evolves into something far bigger.' },
+      { id: 157336, media_type: 'movie', title: 'Interstellar', release_date: '2014-11-05', vote_average: 8.4, poster_path: '/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg', backdrop_path: '/xJHokMbljvjADYdit5fK5VQsXEG.jpg', overview: 'A team of explorers travel through a wormhole in space in an attempt to ensure humanity\'s survival.' },
+      { id: 27205, media_type: 'movie', title: 'Inception', release_date: '2010-07-15', vote_average: 8.4, poster_path: '/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg', backdrop_path: '/8ZTVqvKDQ8emSGUEMjsS4yHAwrp.jpg', overview: 'A thief who steals corporate secrets through dream-sharing technology is given the inverse task of planting an idea.' },
+      { id: 1396, media_type: 'tv', name: 'Breaking Bad', first_air_date: '2008-01-20', vote_average: 8.9, poster_path: '/ztkUQFLlC19CCMYHW9o1zWhJRNq.jpg', backdrop_path: '/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg', overview: 'A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine.' },
+      { id: 94997, media_type: 'tv', name: 'House of the Dragon', first_air_date: '2022-08-21', vote_average: 8.4, poster_path: '/t9XkeE7HzOsdQcDDDapDYh8Rrmt.jpg', backdrop_path: '/etj8E2o0Bud0HkONVQPjyCkIvpv.jpg', overview: 'The story of House Targaryen set 200 years before the events of Game of Thrones.' },
+      { id: 66732, media_type: 'tv', name: 'Stranger Things', first_air_date: '2016-07-15', vote_average: 8.6, poster_path: '/49WJfeN0moxb9IPfGn8AIqMGskD.jpg', backdrop_path: '/56v2KjBlU4XaOv9rVYEQypROD7P.jpg', overview: 'When a young boy vanishes, a small town uncovers a mystery involving secret experiments and supernatural forces.' },
+      { id: 299534, media_type: 'movie', title: 'Avengers: Endgame', release_date: '2019-04-24', vote_average: 8.3, poster_path: '/or06FN3Dka5tukK1e9sl16pB3iy.jpg', backdrop_path: '/7RyHsO4yDXtBv1zUU3mTpHeQ0d5.jpg', overview: 'After Thanos\'s devastating snap, the Avengers assemble once more in order to reverse his actions.' },
+      { id: 155, media_type: 'movie', title: 'The Dark Knight', release_date: '2008-07-16', vote_average: 8.5, poster_path: '/qJ2tW6WMUDux911r6m7haRef0WH.jpg', backdrop_path: '/nMKdUUepR0i5zn0y1T4CsSB5chy.jpg', overview: 'Batman raises the stakes in his war on crime as the Joker unleashes chaos on Gotham.' }
+    ];
 
-    function getCreds() {
-      return {
-        owner: document.getElementById('ghOwner').value.trim(),
-        repo: document.getElementById('ghRepo').value.trim(),
-        branch: document.getElementById('ghBranch').value.trim() || 'main',
-        token: document.getElementById('ghToken').value.trim()
-      };
-    }
+    let activeTab = 'trending';
+    let currentItems = [...FALLBACK_CATALOG];
+    let latestApkUrl = 'https://github.com/02zenxbets-png/aloftr-updates/releases/latest';
 
-    function saveCreds() {
-      const c = getCreds();
-      localStorage.setItem('ls_admin_creds', JSON.stringify(c));
-      updateRawPreview();
-      loadFromGitHub();
-    }
-
-    function updateRawPreview() {
-      const c = getCreds();
-      if (c.owner && c.repo) {
-        document.getElementById('rawUrlPreview').textContent =
-          `App URL: https://raw.githubusercontent.com/${c.owner}/${c.repo}/${c.branch}/docs/config.json`;
-      }
-    }
-
-    async function loadFromGitHub() {
-      const c = getCreds();
-      if (c.owner && c.repo) {
-        try {
-          const headers = c.token ? { Authorization: `Bearer ${c.token}` } : {};
-          const res = await fetch(
-            `https://api.github.com/repos/${c.owner}/${c.repo}/contents/docs/config.json?ref=${c.branch}`,
-            { headers }
-          );
-          if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
-          const data = await res.json();
-          fileSha = data.sha;
-          cfg = JSON.parse(decodeURIComponent(escape(atob(data.content.replace(/\n/g, '')))));
-          renderAll();
-          toast('Loaded config.json from GitHub');
-          return;
-        } catch (err) {
-          toast('GitHub API failed, loading local config.json: ' + err.message);
-        }
-      }
-      const localRes = await fetch('./config.json');
-      cfg = await localRes.json();
-      renderAll();
-    }
-
-    function collectFormIntoConfig() {
-      cfg.maintenance = {
-        enabled: document.getElementById('maintEnabled').checked,
-        title: document.getElementById('maintTitle').value,
-        message: document.getElementById('maintMsg').value,
-        eta: document.getElementById('maintEta').value
-      };
-      cfg.announcement = {
-        enabled: document.getElementById('annEnabled').checked,
-        text: document.getElementById('annText').value
-      };
-      cfg.forceUpdate = {
-        enabled: document.getElementById('fuEnabled').checked,
-        minVersionCode: Number(document.getElementById('fuMinCode').value) || 1,
-        apkUrl: document.getElementById('fuApkUrl').value
-      };
-      cfg.ads = {
-        enabled: document.getElementById('adsEnabled').checked,
-        bannerText: document.getElementById('adsBannerText').value,
-        bannerCta: document.getElementById('adsBannerCta').value,
-        bannerUrl: document.getElementById('adsBannerUrl').value,
-        prePlayCountdownSeconds: Number(document.getElementById('adsCountdown').value) || 0,
-        premiumContactUrl: document.getElementById('adsPremiumUrl').value
-      };
-    }
-
-    async function saveToGitHub() {
-      const c = getCreds();
-      if (!c.owner || !c.repo || !c.token) {
-        toast('Enter GitHub Owner, Repo, and Token first.');
-        return;
-      }
-      collectFormIntoConfig();
-      const jsonStr = JSON.stringify(cfg, null, 2);
-      const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-      const res = await fetch(
-        `https://api.github.com/repos/${c.owner}/${c.repo}/contents/docs/config.json`,
-        {
-          method: 'PUT',
-          headers: {
-            Authorization: `Bearer ${c.token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            message: 'Update LibreStream config via Admin Panel',
-            content: encoded,
-            branch: c.branch,
-            ...(fileSha ? { sha: fileSha } : {})
-          })
-        }
-      );
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        toast('Publish failed: ' + (err.message || res.status));
-        return;
-      }
-      const out = await res.json();
-      fileSha = out.content.sha;
-      toast('Published to GitHub! All user apps will reflect this update.');
-    }
-
-    function renderAll() {
-      document.getElementById('maintEnabled').checked = !!cfg.maintenance?.enabled;
-      document.getElementById('maintTitle').value = cfg.maintenance?.title || '';
-      document.getElementById('maintMsg').value = cfg.maintenance?.message || '';
-      document.getElementById('maintEta').value = cfg.maintenance?.eta || '';
-
-      document.getElementById('annEnabled').checked = !!cfg.announcement?.enabled;
-      document.getElementById('annText').value = cfg.announcement?.text || '';
-
-      document.getElementById('fuEnabled').checked = !!cfg.forceUpdate?.enabled;
-      document.getElementById('fuMinCode').value = cfg.forceUpdate?.minVersionCode || 1;
-      document.getElementById('fuApkUrl').value = cfg.forceUpdate?.apkUrl || '';
-
-      document.getElementById('adsEnabled').checked = !!cfg.ads?.enabled;
-      document.getElementById('adsBannerText').value = cfg.ads?.bannerText || '';
-      document.getElementById('adsBannerCta').value = cfg.ads?.bannerCta || '';
-      document.getElementById('adsBannerUrl').value = cfg.ads?.bannerUrl || '';
-      document.getElementById('adsCountdown').value = cfg.ads?.prePlayCountdownSeconds ?? 5;
-      document.getElementById('adsPremiumUrl').value = cfg.ads?.premiumContactUrl || '';
-
-      const pList = document.getElementById('premiumUsersList');
-      pList.innerHTML = (cfg.premiumUsers || []).map((u, idx) => `
-        <div class="item">
-          <div>
-            <strong>${u.userId}</strong>
-            <span class="pill">Expires: ${u.expiresAt || 'Lifetime'}</span>
-            <span class="sub">${u.note || ''}</span>
-          </div>
-          <button class="danger" onclick="removePremium(${idx})">Remove</button>
-        </div>
-      `).join('');
-
-      const cList = document.getElementById('vipCodesList');
-      cList.innerHTML = (cfg.vipCodes || []).map((c, idx) => `
-        <div class="item">
-          <div>
-            <strong>${c.code}</strong>
-            <span class="pill">Expires: ${c.expiresAt || 'Never'}</span>
-          </div>
-          <button class="danger" onclick="removeCode(${idx})">Remove</button>
-        </div>
-      `).join('');
-
-      const provList = document.getElementById('providersList');
-      provList.innerHTML = (cfg.providers || []).map((p, idx) => `
-        <div class="item">
-          <div>
-            <strong>${idx + 1}. ${p.name}</strong> <span class="pill">${p.quality}</span>
-            <div class="sub" style="margin:0;">Movie: ${p.movieUrl} | TV: ${p.tvUrl}</div>
-          </div>
-          <div class="row">
-            <button class="sec" onclick="moveProv(${idx}, -1)">↑</button>
-            <button class="sec" onclick="moveProv(${idx}, 1)">↓</button>
-            <button class="danger" onclick="removeProv(${idx})">Delete</button>
-          </div>
-        </div>
-      `).join('');
-
-      const bList = document.getElementById('bannedList');
-      bList.innerHTML = (cfg.bannedUserIds || []).map((id, idx) => `
-        <div class="item">
-          <strong>${id}</strong>
-          <button class="sec" onclick="unbanUser(${idx})">Unblock</button>
-        </div>
-      `).join('');
-    }
-
-    function addPremiumUser() {
-      const userId = document.getElementById('newPremId').value.trim().toUpperCase();
-      if (!userId) return;
-      cfg.premiumUsers = cfg.premiumUsers || [];
-      cfg.premiumUsers.push({
-        userId,
-        expiresAt: document.getElementById('newPremExp').value || '2099-12-31',
-        note: document.getElementById('newPremNote').value.trim()
+    function setDownloadLinks(url) {
+      latestApkUrl = url;
+      ['navDownloadBtn', 'heroDownloadBtn', 'cardDownloadBtn', 'modalDownloadBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.href = url;
       });
-      document.getElementById('newPremId').value = '';
-      renderAll();
     }
-    function removePremium(i) { cfg.premiumUsers.splice(i, 1); renderAll(); }
 
-    function addVipCode() {
-      const code = document.getElementById('newCode').value.trim().toUpperCase();
-      if (!code) return;
-      cfg.vipCodes = cfg.vipCodes || [];
-      cfg.vipCodes.push({
-        code,
-        expiresAt: document.getElementById('newCodeExp').value || '2099-12-31',
-        active: true
-      });
-      document.getElementById('newCode').value = '';
-      renderAll();
-    }
-    function removeCode(i) { cfg.vipCodes.splice(i, 1); renderAll(); }
+    async function loadLatestReleaseInfo() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases`);
+        if (!res.ok) return;
+        const releases = await res.json();
+        if (!Array.isArray(releases) || releases.length === 0) return;
 
-    function addProvider() {
-      const name = document.getElementById('provName').value.trim();
-      const movieUrl = document.getElementById('provMovie').value.trim();
-      const tvUrl = document.getElementById('provTv').value.trim();
-      const quality = document.getElementById('provQuality').value.trim() || '1080p';
-      if (!name || !movieUrl || !tvUrl) return;
-      cfg.providers = cfg.providers || [];
-      cfg.providers.push({ name, movieUrl, tvUrl, quality });
-      renderAll();
-    }
-    function moveProv(idx, dir) {
-      const t = idx + dir;
-      if (t < 0 || t >= cfg.providers.length) return;
-      [cfg.providers[idx], cfg.providers[t]] = [cfg.providers[t], cfg.providers[idx]];
-      renderAll();
-    }
-    function removeProv(i) { cfg.providers.splice(i, 1); renderAll(); }
+        let totalDownloads = 0;
+        releases.forEach(r => (r.assets || []).forEach(a => {
+          totalDownloads += (a.download_count || 0);
+        }));
 
-    function addBannedUser() {
-      const id = document.getElementById('newBanId').value.trim().toUpperCase();
-      if (!id) return;
-      cfg.bannedUserIds = cfg.bannedUserIds || [];
-      if (!cfg.bannedUserIds.includes(id)) cfg.bannedUserIds.push(id);
-      document.getElementById('newBanId').value = '';
-      renderAll();
+        const latest = releases[0];
+        const apkAsset = (latest.assets || []).find(a => a.name.endsWith('.apk')) || (latest.assets || [])[0];
+        if (apkAsset && apkAsset.browser_download_url) {
+          setDownloadLinks(apkAsset.browser_download_url);
+          const mb = (apkAsset.size / (1024 * 1024)).toFixed(2);
+          document.getElementById('metaSize').textContent = `${mb} MB`;
+        }
+        const tag = latest.tag_name || 'v1.1.0';
+        document.getElementById('versionLabel').textContent = tag;
+        document.getElementById('metaVersion').textContent = tag;
+        document.getElementById('notesVersion').textContent = tag;
+        document.getElementById('metaDownloads').textContent = `${totalDownloads}+`;
+      } catch (_) {}
     }
-    function unbanUser(i) { cfg.bannedUserIds.splice(i, 1); renderAll(); }
 
-    (function init() {
-      const saved = localStorage.getItem('ls_admin_creds');
-      if (saved) {
-        const c = JSON.parse(saved);
-        document.getElementById('ghOwner').value = c.owner || '02zenxbets-png';
-        document.getElementById('ghRepo').value = c.repo || 'librestream';
-        document.getElementById('ghBranch').value = c.branch || 'main';
-        document.getElementById('ghToken').value = c.token || '';
+    async function fetchTmdbWithTimeout(url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function loadCatalog(tab, query = '') {
+      const grid = document.getElementById('movieGrid');
+      const trimmed = query.trim();
+
+      let url;
+      if (trimmed) {
+        url = `https://api.themoviedb.org/3/search/multi?api_key=${TMDB_KEY}&query=${encodeURIComponent(trimmed)}`;
+      } else if (tab === 'movies') {
+        url = `https://api.themoviedb.org/3/movie/now_playing?api_key=${TMDB_KEY}`;
+      } else if (tab === 'tv') {
+        url = `https://api.themoviedb.org/3/tv/top_rated?api_key=${TMDB_KEY}`;
+      } else if (tab === 'upcoming') {
+        url = `https://api.themoviedb.org/3/movie/upcoming?api_key=${TMDB_KEY}`;
       } else {
-        document.getElementById('ghOwner').value = '02zenxbets-png';
-        document.getElementById('ghRepo').value = 'librestream';
-        document.getElementById('ghBranch').value = 'main';
+        url = `https://api.themoviedb.org/3/trending/all/week?api_key=${TMDB_KEY}`;
       }
-      updateRawPreview();
-      loadFromGitHub();
-    })();
+
+      const data = await fetchTmdbWithTimeout(url);
+      if (data && Array.isArray(data.results) && data.results.length > 0) {
+        currentItems = data.results
+          .filter(x => x.media_type !== 'person' && (x.title || x.name))
+          .slice(0, 18);
+      } else {
+        currentItems = FALLBACK_CATALOG.filter(item => {
+          const name = (item.title || item.name || '').toLowerCase();
+          const matchQ = !trimmed || name.includes(trimmed.toLowerCase());
+          const matchTab = tab === 'trending' || tab === 'upcoming'
+            ? true
+            : (tab === 'movies' ? item.media_type === 'movie' : item.media_type === 'tv');
+          return matchQ && matchTab;
+        });
+      }
+
+      renderCatalog(grid, currentItems);
+    }
+
+    function renderCatalog(grid, items) {
+      if (!items.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;color:var(--muted);padding:24px 0;">No titles matched. Try downloading the Aloftr+ Android app for full TMDB search!</div>`;
+        return;
+      }
+      grid.innerHTML = items.map((item, idx) => {
+        const title = item.title || item.name || 'Untitled';
+        const isTv = item.media_type === 'tv' || (!item.title && !!item.name);
+        const year = (item.release_date || item.first_air_date || '').slice(0, 4);
+        const rating = item.vote_average ? item.vote_average.toFixed(1) : '';
+        const poster = item.poster_path ? `${IMG_BASE}${item.poster_path}` : '';
+        return `
+          <div class="movie-card" onclick="openMovie(${idx})">
+            <div class="poster-wrap">
+              ${poster ? `<img src="${poster}" alt="${title.replace(/"/g, '&quot;')}" loading="lazy" />` : ''}
+              <div class="badge-type">${isTv ? 'Series' : 'Movie'}</div>
+              ${rating ? `<div class="badge-rating">★ ${rating}</div>` : ''}
+            </div>
+            <div class="movie-info">
+              <div class="movie-title">${title}</div>
+              <div class="movie-year">${year || 'aloftr+'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openMovie(idx) {
+      const item = currentItems[idx];
+      if (!item) return;
+      const title = item.title || item.name || 'Title';
+      const isTv = item.media_type === 'tv' || (!item.title && !!item.name);
+      const date = item.release_date || item.first_air_date || '';
+      const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : '';
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalMeta').textContent = [rating, date.slice(0, 4), isTv ? 'TV Series' : 'Movie'].filter(Boolean).join(' • ');
+      document.getElementById('modalOverview').textContent = item.overview || 'Stream or save offline directly inside the aloftr+ Android app.';
+      const img = item.backdrop_path ? `${BACKDROP_BASE}${item.backdrop_path}` : (item.poster_path ? `${IMG_BASE}${item.poster_path}` : '');
+      const imgEl = document.getElementById('modalImg');
+      imgEl.src = img;
+      imgEl.style.display = img ? 'block' : 'none';
+      document.getElementById('movieModal').classList.add('open');
+    }
+
+    document.getElementById('modalClose').addEventListener('click', () => {
+      document.getElementById('movieModal').classList.remove('open');
+    });
+    document.getElementById('movieModal').addEventListener('click', (e) => {
+      if (e.target.id === 'movieModal') document.getElementById('movieModal').classList.remove('open');
+    });
+
+    document.querySelectorAll('.tab-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTab = btn.dataset.tab;
+        loadCatalog(activeTab, document.getElementById('searchInput').value);
+      });
+    });
+
+    let searchTimer;
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => loadCatalog(activeTab, e.target.value), 350);
+    });
+
+    renderCatalog(document.getElementById('movieGrid'), currentItems);
+    loadLatestReleaseInfo();
+    loadCatalog('trending');
   </script>
 </body>
 </html>
